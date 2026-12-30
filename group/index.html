@@ -323,7 +323,7 @@
     .container { padding: 16px; }
     .doc-modal-content { padding: 24px 20px; }
   }
-  /* Access code, completion code */
+  /* Access code */
   .access-code-box {
     background: #fff;
     border: 1px solid var(--gov-border);
@@ -345,45 +345,6 @@
     min-width: 180px;
   }
   .access-code-box .hint { font-size: 11px; color: var(--gov-gray); flex-basis: 100%; margin-top: 0; }
-  .completion-block {
-    background: #f9f9f9;
-    border: 2px dashed var(--gov-dark);
-    padding: 22px;
-    margin: 20px 0;
-    text-align: center;
-  }
-  .completion-block .code-label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--gov-gray);
-    margin-bottom: 10px;
-  }
-  .completion-code {
-    font-family: 'Courier New', monospace;
-    font-size: 26px;
-    font-weight: bold;
-    color: var(--gov-dark);
-    letter-spacing: 4px;
-    padding: 8px 14px;
-    background: white;
-    border: 1px solid var(--gov-border);
-    display: inline-block;
-    user-select: all;
-  }
-  .completion-block.demo { border-color: var(--gov-warning); background: var(--gov-light); }
-  .completion-block.demo .completion-code { color: #7a5c00; }
-  .copy-btn {
-    background: var(--gov-blue);
-    color: white;
-    border: none;
-    padding: 6px 12px;
-    font-size: 12px;
-    cursor: pointer;
-    margin-left: 10px;
-    font-family: inherit;
-    vertical-align: middle;
-  }
 </style>
 </head>
 <body>
@@ -415,24 +376,6 @@
 </div>
 
 <script>
-/* ============ COMPLETION CODE ============ */
-function generateCompletionCode(formKey) {
-  const formChar = { student: 'S', visa: 'V', passport: 'P' }[formKey] || 'X';
-  const count = String(state.commentary.length).padStart(2, '0');
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let random = '';
-  for (let i = 0; i < 4; i++) random += alphabet[Math.floor(Math.random() * alphabet.length)];
-  return { code: `POLI-${formChar}${count}-${random}` };
-}
-
-function copyCompletionCode(code) {
-  try {
-    navigator.clipboard.writeText(code);
-    const btn = document.getElementById('copy-btn');
-    if (btn) { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500); }
-  } catch(e) {}
-}
-
 /* ============ DOCUMENTS LIBRARY ============ */
 const documents = {
   'csfa-reg': {
@@ -1486,20 +1429,11 @@ function tryAudioAlt() {
 function completeForm() {
   stopSessionTimer();
   const totalBurdens = state.commentary.length;
-  const result = generateCompletionCode(state.currentForm);
   document.getElementById('app').innerHTML = `
     <div class="form-page">
       <h2>End of Demonstration · Fin de la démonstration</h2>
       <div class="alert alert-success">You have reached the end of this simulated form.</div>
       <p style="font-size: 14px;">In the course of this application, <strong>${totalBurdens} burden mechanism${totalBurdens === 1 ? '' : 's'}</strong> ${totalBurdens === 1 ? 'was' : 'were'} demonstrated. Open the Instructor Commentary panel (bottom right) to review them in detail.</p>
-      <div class="completion-block">
-        <div class="code-label">Completion code</div>
-        <div>
-          <span class="completion-code" id="code-display">${result.code}</span>
-          <button id="copy-btn" class="copy-btn" onclick="copyCompletionCode('${result.code}')">Copy</button>
-        </div>
-        <div style="font-size: 11px; color: var(--gov-gray); margin-top: 10px;">Transcribe this onto your worksheet and submit as instructed.</div>
-      </div>
       <div style="background: #f9f9f9; padding: 16px; margin: 20px 0; font-size: 13px;">
         <strong>Discussion prompts for class:</strong>
         <ul>
