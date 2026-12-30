@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Administrative Burden: An Educational Demonstration</title>
+<title>Individual simulation | Administrative Burden: An Educational Demonstration</title>
 <style>
   :root {
     --gov-blue: #1b3a6e;
@@ -44,6 +44,7 @@
   .gov-header .pre { font-size: 11px; opacity: 0.75; letter-spacing: 1px; }
   .gov-header .bilingual { font-size: 10px; opacity: 0.6; margin-top: 2px; letter-spacing: 0.5px; }
   .gov-header h1 { margin: 4px 0 0; font-size: 20px; font-weight: 400; }
+  .sim-label { display: inline-block; margin-top: 8px; padding: 2px 10px; background: #ffd766; color: #1a1a1a; font-size: 12px; font-weight: 600; }
   .container { max-width: 900px; margin: 0 auto; padding: 24px 24px 80px; }
   .landing h2 { color: var(--gov-dark); border-bottom: 2px solid var(--gov-blue); padding-bottom: 8px; margin-top: 0; }
   .intro {
@@ -426,6 +427,7 @@
 <div class="gov-header">
   <div class="pre">OFFICE OF ADMINISTRATIVE PROCEDURES · SIMULATED SERVICES PORTAL</div>
   <div class="bilingual">BUREAU DES PROCÉDURES ADMINISTRATIVES · PORTAIL DE SERVICES SIMULÉ</div>
+  <div class="sim-label">Individual simulation</div>
   <h1 id="header-title">Citizen Services Portal</h1>
 </div>
 
@@ -1474,27 +1476,9 @@ function renderPassport() {
         </select>
       </div>
 
-      <div class="field">
-        <label>Available Appointments — December 2026</label>
-        <div style="background: #f9f9f9; padding: 12px; margin-top: 4px;">
-          <div class="cal">
-            <div class="cal-head">Sun</div><div class="cal-head">Mon</div><div class="cal-head">Tue</div><div class="cal-head">Wed</div><div class="cal-head">Thu</div><div class="cal-head">Fri</div><div class="cal-head">Sat</div>
-            ${Array.from({length: 35}, (_, i) => { const d = i - 1; if (d < 1 || d > 31) return '<div class="cal-day"></div>'; return `<div class="cal-day unavail" title="No slots available at this facility">${d}</div>`; }).join('')}
-          </div>
-          <p style="font-size: 12px; color: var(--gov-red); margin: 8px 0 0;">No appointments available at this facility in the next 30 days.</p>
-        </div>
-      </div>
+      ${renderAppointmentMonth(0)}
 
-      <div class="field">
-        <label>Available Appointments — January 2027</label>
-        <div style="background: #f9f9f9; padding: 12px; margin-top: 4px;">
-          <div class="cal">
-            <div class="cal-head">Sun</div><div class="cal-head">Mon</div><div class="cal-head">Tue</div><div class="cal-head">Wed</div><div class="cal-head">Thu</div><div class="cal-head">Fri</div><div class="cal-head">Sat</div>
-            ${Array.from({length: 35}, (_, i) => { const d = i - 4; if (d < 1 || d > 31) return '<div class="cal-day"></div>'; return `<div class="cal-day unavail">${d}</div>`; }).join('')}
-          </div>
-          <p style="font-size: 12px; color: var(--gov-red); margin: 8px 0 0;">No appointments available at this facility in January.</p>
-        </div>
-      </div>
+      ${renderAppointmentMonth(1)}
 
       <div class="alert alert-warn"><strong>No appointments available in the next 90 days.</strong> New appointment inventory is released at 06:00 Pacific Time daily. You may also attempt a "walk-in" at a Passport Office (first-come-first-served, often requiring arrival before 06:00). Join the standby notification list (currently 3,214 subscribers).</div>
 
@@ -1544,6 +1528,33 @@ function renderPassport() {
         <button class="btn" onclick="completeForm()">Mark Online Portion Complete</button>
       </div>`;
   }
+}
+
+// Fully booked calendar for the visitor's current month (offset 0) or a later one.
+function renderAppointmentMonth(offset) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const first = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+  const year = first.getFullYear(), month = first.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const monthName = first.toLocaleDateString('en-CA', { month: 'long' });
+  const heads = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="cal-head">${d}</div>`).join('');
+  let days = '<div class="cal-day"></div>'.repeat(first.getDay());
+  for (let d = 1; d <= daysInMonth; d++) {
+    const past = new Date(year, month, d) < today;
+    days += past
+      ? `<div class="cal-day" title="Date has passed">${d}</div>`
+      : `<div class="cal-day unavail" title="No slots available at this facility">${d}</div>`;
+  }
+  const period = offset === 0 ? 'the next 30 days' : monthName;
+  return `
+      <div class="field">
+        <label>Available Appointments \u2014 ${monthName} ${year}</label>
+        <div style="background: #f9f9f9; padding: 12px; margin-top: 4px;">
+          <div class="cal">${heads}${days}</div>
+          <p style="font-size: 12px; color: var(--gov-red); margin: 8px 0 0;">No appointments available at this facility in ${period}.</p>
+        </div>
+      </div>`;
 }
 
 function submitPassportCaptcha() {
